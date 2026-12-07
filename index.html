@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mody Chat Pro </title>
+    <style>
+        :root {
+            --primary: #008069;
+            --primary-dark: #005c4b;
+            --accent: #00a884;
+            --msg-me: #d9fdd3;
+            --msg-other: #ffffff;
+            --bg-app: #f0f2f5;
+            --bg-chat: #efeae2;
+            --border: #e9edef;
+            --text-main: #111b21;
+            --text-muted: #667781;
+            --danger: #d93025;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        html, body { height: 100%; overflow: hidden; color: var(--text-main); }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #dadbd4;
+            background-image: linear-gradient(to bottom, var(--accent) 135px, #dadbd4 135px);
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1140px;
+            height: 100%;
+            max-height: 95vh;
+            background: var(--bg-app);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .hidden { display: none !important; }
+
+        #auth-screen {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #008069 0%, #00a884 45%, #f0f2f5 45%, #f0f2f5 100%);
+            position: absolute;
+            inset: 0;
+            z-index: 100;
+        }
+
+        .auth-box {
+            background: #ffffff;
+            padding: 34px 28px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            border: 1px solid rgba(0, 128, 105, 0.12);
+        }
+
+        .badge-tag {
+            display: inline-block;
+            background: #e7f8f3;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .auth-box h2 { color: var(--primary); margin-bottom: 6px; font-size: 27px; }
+        .auth-box p { color: var(--text-muted); font-size: 13.5px; margin-bottom: 18px; line-height: 1.5; }
+
+        .avatar-picker {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .avatar-option {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2.5px solid transparent;
+            transition: transform 0.15s, border-color 0.15s;
+            background: #f0f2f5;
+        }
+
+        .avatar-option:hover { transform: scale(1.06); }
+        .avatar-option.selected { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0, 128, 105, 0.18); }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            margin: 6px 0;
+            border: 1.5px solid #d1d7db;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            text-align: center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(0, 168, 132, 0.15);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px 14px;
+            margin-top: 10px;
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 15.5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        button:hover { background: var(--primary-dark); }
+        button:active { transform: scale(0.99); }
+        button:disabled { opacity: 0.65; cursor: not-allowed; }
+        button.btn-secondary { background: #6c757d; }
+        button.btn-secondary:hover { background: #565e64; }
+        button.btn-danger { background: var(--danger); }
+        button.btn-danger:hover { background: #b3261e; }
+
+        #main-screen { width: 100%; height: 100%; display: flex; }
+
+        .sidebar {
+            width: 37%;
+            min-width: 300px;
+            height: 100%;
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            background: #ffffff;
+        }
+
+        .sidebar-header {
+            background: var(--bg-app);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            height: 66px;
+            flex-shrink: 0;
+        }
+
+        .my-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar-container { position: relative; flex-shrink: 0; }
+        .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #e9edef; border: 1px solid #d1d7db; }
+
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #aebac1;
+            position: absolute;
+            bottom: 1px;
+            right: 1px;
+            border: 2px solid #ffffff;
+        }
+        .status-dot.online { background: #25d366; }
+
+        .menu-container { position: relative; }
+        .menu-btn {
+            background: transparent;
+            color: #54656f;
+            font-size: 22px;
+            padding: 6px 10px;
+            border-radius: 50%;
+            width: auto;
+            margin: 0;
+        }
+        .menu-btn:hover { background: rgba(0, 0, 0, 0.06); color: var(--text-main); }
+
+        .dropdown-menu {
+            position: absolute;
+            left: 0;
+            top: 42px;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+            width: 205px;
+            display: none;
+            z-index: 100;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+        .dropdown-menu.show { display: block; }
+        .dropdown-item {
+            padding: 12px 16px;
+            font-size: 14px;
+            color: var(--text-main);
+            cursor: pointer;
+            border-bottom: 1px solid #f0f2f5;
+            transition: background 0.15s;
+        }
+        .dropdown-item:last-child { border-bottom: none; }
+        .dropdown-item:hover { background: #f5f6f6; }
+        .dropdown-item.danger { color: var(--danger); font-weight: 600; }
+
+        .search-container {
+            padding: 10px 12px;
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .search-container input {
+            width: 100%;
+            margin: 0;
+            padding: 9px 15px;
+            background: var(--bg-app);
+            border: 1px solid transparent;
+            border-radius: 20px;
+            font-size: 14px;
+            text-align: right;
+        }
+        .search-container input:focus {
+            background: #ffffff;
+            border-color: var(--accent);
+            box-shadow: none;
+        }
+
+        .users-list { flex: 1; overflow-y: auto; background: #ffffff; }
+        .user-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f5f6f6;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+        .user-item:hover { background: #f5f6f6; }
+        .user-item.active { background: #e9edef; }
+        .user-item-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .user-item-info { min-width: 0; }
+        .user-item-info h4 { font-size: 15.5px; color: var(--text-main); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-item-info p { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; max-width: 190px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .unread-badge {
+            background: #25d366;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            min-width: 22px;
+            height: 22px;
+            border-radius: 999px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 0 6px;
+        }
+
+        .sidebar-footer {
+            padding: 9px 12px;
+            background: var(--bg-app);
+            display: flex;
+            justify-content: center;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+        .chat-area {
+            width: 63%;
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-chat);
+            background-image: radial-gradient(#cfd6dc 1px, transparent 1px);
+            background-size: 20px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .empty-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            color: var(--text-muted);
+            font-size: 16px;
+            background: #f8f9fa;
+            height: 100%;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .chat-header {
+            background: var(--bg-app);
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            height: 66px;
+            flex-shrink: 0;
+            z-index: 10;
+            gap: 8px;
+        }
+
+        .chat-user-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .chat-header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .header-action-btn {
+            width: auto;
+            padding: 7px 12px;
+            margin: 0;
+            font-size: 12.5px;
+            border-radius: 8px;
+        }
+
+        .messages-box {
+            flex: 1;
+            padding: 16px 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .msg {
+            max-width: 72%;
+            padding: 9px 12px 24px 12px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.45;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 1.5px rgba(0, 0, 0, 0.1);
+            cursor: pointer;
+        }
+
+        .msg.me {
+            background: var(--msg-me);
+            align-self: flex-start;
+            border-top-right-radius: 2px;
+        }
+
+        .msg.other {
+            background: var(--msg-other);
+            align-self: flex-end;
+            border-top-left-radius: 2px;
+        }
+
+        .msg img {
+            max-width: 100%;
+            max-height: 270px;
+            border-radius: 8px;
+            margin-top: 4px;
+            display: block;
+            object-fit: contain;
+        }
+
+        .msg audio { max-width: 240px; height: 36px; margin-top: 4px; display: block; }
+
+        .msg a.doc-link {
+            display: inline-block;
+            background: rgba(0, 128, 105, 0.08);
+            padding: 8px 12px;
+            border-radius: 8px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+
+        .msg-deleted { font-style: italic; color: #8696a0; }
+
+        .msg-time {
+            position: absolute;
+            bottom: 5px;
+            left: 9px;
+            font-size: 10.5px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .ticks { font-size: 13px; font-weight: bold; color: #53bdeb; }
+        .ticks.sent-two, .ticks.sent-one { color: #8696a0; }
+
+        .voice-recorder-bar {
+            background: #ffffff;
+            border-top: 1px solid var(--border);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            z-index: 15;
+        }
+
+        .rec-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--danger);
+        }
+
+        .rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        .rec-actions { display: flex; align-items: center; gap: 8px; }
+        .rec-btn {
+            width: auto;
+            margin: 0;
+            padding: 7px 14px;
+            font-size: 13px;
+            border-radius: 8px;
+        }
+
+        .chat-footer {
+            min-height: 66px;
+            background: var(--bg-app);
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 10;
+        }
+
+        .icon-btn {
+            width: auto;
+            padding: 8px 10px;
+            margin: 0;
+            background: transparent;
+            color: #54656f;
+            font-size: 20px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .icon-btn:hover { background: rgba(0, 0, 0, 0.06); color: var(--text-main); }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.55; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .chat-footer input[type="text"] {
+            flex: 1;
+            margin: 0;
+            border: none;
+            border-radius: 22px;
+            padding: 10px 16px;
+            background: #ffffff;
+            font-size: 15px;
+            text-align: right;
+        }
+
+        .send-btn {
+            width: auto;
+            margin: 0;
+            padding: 10px 20px;
+            border-radius: 22px;
+            background: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-box h3 { color: var(--primary); margin-bottom: 14px; font-size: 19px; text-align: center; }
+
+        .members-select-list {
+            max-height: 160px;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 8px 0 12px;
+            padding: 8px;
+        }
+
+        .member-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 6px;
+            font-size: 13.5px;
+            border-bottom: 1px solid #f5f6f6;
+        }
+        .member-row:last-child { border-bottom: none; }
+
+        .member-checkbox { display: flex; align-items: center; gap: 10px; padding: 6px; font-size: 14px; cursor: pointer; border-radius: 6px; width: 100%; }
+        .member-checkbox:hover { background: #f5f6f6; }
+
+        .small-action-btn {
+            width: auto;
+            margin: 0;
+            padding: 5px 10px;
+            font-size: 12px;
+            border-radius: 6px;
+        }
+
+        .role-tag {
+            font-size: 11px;
+            background: #e7f8f3;
+            color: var(--primary);
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            body { background-image: none; background-color: #ffffff; }
+            .app-container { height: 100%; max-height: 100%; max-width: 100%; border-radius: 0; box-shadow: none; }
+            .sidebar { width: 100%; min-width: 0; height: 100%; }
+            .chat-area { width: 100%; height: 100%; display: none; position: absolute; inset: 0; z-index: 20; }
+            .app-container.in-chat .sidebar { display: none; }
+            .app-container.in-chat .chat-area { display: flex; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container" id="app-container">
+    <div id="auth-screen">
+        <div class="auth-box">
+            <span class="badge-tag">Mody Chat Pro •</span>
+            <h2>Mody Chat Pro</h2>
+            <p>اكتب اسمك واختر صورتك لبدء المراسلة الفورية وإنشاء المجموعات والرسائل الصوتية</p>
+
+            <div class="avatar-picker" id="avatar-picker">
+                <img class="avatar-option selected" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" data-url="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="صورة 1">
+                <img class="avatar-option" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" data-url="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="صورة 2">
+                <img class="avatar-option" src="https://cdn-icons-png.flaticon.com/512/2922/2922510.png" data-url="https://cdn-icons-png.flaticon.com/512/2922/2922510.png" alt="صورة 3">
+            </div>
+
+            <input type="text" id="reg-name" placeholder="اكتب اسمك هنا..." maxlength="30">
+            <button type="button" id="fast-login-btn">دخول إلى الشات</button>
+        </div>
+    </div>
+
+    <div id="group-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>إنشاء مجموعة جديدة</h3>
+            <input type="text" id="group-name-input" placeholder="اسم المجموعة..." maxlength="40">
+            <p style="font-size:12.5px; color:#667781; margin-top:10px;">اختر الأعضاء للإضافة:</p>
+            <div class="members-select-list" id="members-select-list"></div>
+            <button id="create-group-confirm">إنشاء المجموعة</button>
+            <button id="close-group-modal" class="btn-secondary">إلغاء</button>
+        </div>
+    </div>
+
+    <div id="group-settings-modal" class="modal-overlay hidden">
+        <div class="modal-box">
+            <h3>إعدادات المجموعة</h3>
+            <label style="font-size:12.5px; color:#667781; display:block; margin-bottom:4px;">اسم المجموعة:</label>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <input type="text" id="edit-group-name-input" placeholder="اسم جديد للمجموعة..." maxlength="40" style="margin:0;">
+                <button id="save-group-name-btn" class="small-action-btn" style="padding:11px 14px;">حفظ</button>
+            </div>
+
+            <p style="font-size:12.5px; color:#667781; margin-top:14px;">أعضاء المجموعة الحاليون:</p>
+            <div class="members-select-list" id="current-group-members-list"></div>
+
+            <p style="font-size:12.5px; color:#667781; margin-top:10px;">إضافة أعضاء جدد للمجموعة:</p>
+            <div class="members-select-list" id="add-group-members-list"></div>
+            <button id="add-selected-members-btn" style="margin-top:4px;">إضافة المحددين</button>
+
+            <button id="leave-group-btn" class="btn-danger" style="margin-top:12px;">مغادرة المجموعة</button>
+            <button id="close-group-settings-btn" class="btn-secondary">إغلاق</button>
+        </div>
+    </div>
+
+    <div id="main-screen" class="hidden">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="my-profile">
+                    <div class="avatar-container">
+                        <img id="my-avatar" class="avatar" src="" alt="الصورة الشخصية">
+                        <div class="status-dot online"></div>
+                    </div>
+                    <strong id="my-name">مستخدم</strong>
+                </div>
+                <div class="menu-container">
+                    <button class="menu-btn" id="menu-dots-btn" title="الخيارات">⋮</button>
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <div class="dropdown-item" id="open-group-modal">مجموعة جديدة</div>
+                        <div class="dropdown-item" id="dropdown-logout">تسجيل خروج</div>
+                        <div class="dropdown-item danger" id="dropdown-delete-account">حذف الحساب نهائياً</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="search-container">
+                <input type="text" id="search-user" placeholder="ابحث عن شخص أو مجموعة...">
+            </div>
+
+            <div class="users-list" id="users-list"></div>
+
+            <div class="sidebar-footer">
+                <p style="font-size:11.5px; color:#667781; text-align:center;">Mody Chat Pro v2.9 • جاهز للعرض</p>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <div id="no-chat-selected" class="empty-chat">
+                <strong>مرحباً بك في Mody Chat Pro</strong>
+                <span>اختر أي مستخدم أو مجموعة من القائمة الجانبية لبدء المحادثة</span>
+            </div>
+
+            <div id="active-chat" class="hidden" style="display:flex; flex-direction:column; height:100%; width:100%; position:relative;">
+                <div class="chat-header">
+                    <div class="chat-user-info">
+                        <button id="back-btn" class="icon-btn" style="font-size:16px;" title="رجوع">➔</button>
+                        <div class="avatar-container">
+                            <img id="chat-user-avatar" class="avatar" src="" alt="">
+                            <div id="chat-user-dot" class="status-dot"></div>
+                        </div>
+                        <div style="min-width:0;">
+                            <h4 id="chat-user-name" style="font-size:15.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">اسم الشخص</h4>
+                            <small id="chat-user-status" style="color:#667781;"></small>
+                        </div>
+                    </div>
+
+                    <div class="chat-header-actions">
+                        <button id="group-settings-btn" class="header-action-btn btn-secondary hidden">إعدادات الجروب</button>
+                        <button id="clear-chat-btn" class="header-action-btn btn-danger">مسح المحادثة</button>
+                    </div>
+                </div>
+
+                <div class="messages-box" id="messages-box"></div>
+
+                <div id="voice-recorder-bar" class="voice-recorder-bar hidden">
+                    <div class="rec-status">
+                        <span class="rec-dot"></span>
+                        <span id="rec-timer-text">جاري التسجيل... 00:00</span>
+                    </div>
+                    <div class="rec-actions">
+                        <button id="rec-cancel-btn" class="rec-btn btn-secondary">إلغاء</button>
+                        <button id="rec-send-btn" class="rec-btn">إرسال الصوت</button>
+                    </div>
+                </div>
+
+                <div class="chat-footer">
+                    <input type="file" id="file-input" class="hidden">
+                    <button class="icon-btn" id="attach-btn" title="إرسال صورة أو ملف">📎</button>
+                    <button class="icon-btn" id="mic-btn" title="تسجيل رسالة صوتية">🎤</button>
+                    <input type="text" id="msg-input" placeholder="اكتب رسالة...">
+                    <button class="send-btn" id="send-btn">إرسال</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp, deleteDoc, getDocs, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyA2s5LbOPthYRzZeO6qNG-av-y0U7B7pQI",
+        authDomain: "mody-chat-624dd.firebaseapp.com",
+        projectId: "mody-chat-624dd",
+        storageBucket: "mody-chat-624dd.firebasestorage.app",
+        messagingSenderId: "244044755882",
+        appId: "1:244044755882:web:bf3fc7e21942a3dc9c71d3",
+        measurementId: "G-52Y1MLK9Q3"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let currentUserData = null;
+    let selectedChatTarget = null;
+    let unsubscribeMessages = null;
+    let allUsers = [];
+    let allGroups = [];
+    let chatMetadata = {};
+    let heartbeatInterval = null;
+    let selectedAvatarUrl = "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+
+    const authScreen = document.getElementById('auth-screen');
+    const mainScreen = document.getElementById('main-screen');
+    const fastLoginBtn = document.getElementById('fast-login-btn');
+
+    function escapeHTML(str = '') {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    function getUserNameById(uid) {
+        if (currentUserData && uid === currentUserData.uid) return `${currentUserData.name} (أنت)`;
+        const found = allUsers.find(u => u.uid === uid);
+        return found ? found.name : uid;
+    }
+
+    document.querySelectorAll('#avatar-picker .avatar-option').forEach(img => {
+        img.onclick = () => {
+            document.querySelectorAll('#avatar-picker .avatar-option').forEach(el => el.classList.remove('selected'));
+            img.classList.add('selected');
+            selectedAvatarUrl = img.dataset.url;
+        };
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        try {
+            const savedProfile = localStorage.getItem('mody_chat_profile');
+            if (savedProfile) {
+                currentUserData = JSON.parse(savedProfile);
+                startHeartbeat();
+                initApp();
+                return;
+            }
+            const savedUid = localStorage.getItem('mody_chat_uid');
+            if (savedUid) {
+                currentUserData = {
+                    uid: savedUid,
+                    name: 'مستخدم',
+                    photoURL: selectedAvatarUrl,
+                    online: true,
+                    lastSeen: Date.now()
+                };
+                startHeartbeat();
+                initApp();
+            }
+        } catch (e) {}
+
+        if (window.Notification && Notification.permission === "default") {
+            Notification.requestPermission().catch(() => {});
+        }
+    });
+
+    function startHeartbeat() {
+        if (!currentUserData) return;
+
+        const updatePresence = () => {
+            try {
+                setDoc(doc(db, "users", currentUserData.uid), {
+                    uid: currentUserData.uid,
+                    name: currentUserData.name,
+                    photoURL: currentUserData.photoURL,
+                    online: true,
+                    lastSeen: Date.now()
+                }, { merge: true }).catch(() => {});
+            } catch (e) {}
+        };
+
+        updatePresence();
+        if (heartbeatInterval) clearInterval(heartbeatInterval);
+        heartbeatInterval = setInterval(updatePresence, 5000);
+    }
+
+    function setOffline() {
+        if (currentUserData) {
+            try {
+                if (heartbeatInterval) clearInterval(heartbeatInterval);
+                setDoc(doc(db, "users", currentUserData.uid), { online: false, lastSeen: 0 }, { merge: true }).catch(() => {});
+            } catch (e) {}
+        }
+    }
+
+    window.addEventListener('beforeunload', () => {
+        setOffline();
+    });
+
+    function handleInstantLogin() {
+        const nameInput = document.getElementById('reg-name');
+        const name = nameInput?.value.trim() || '';
+        if (!name) {
+            alert('يرجى كتابة اسمك أولاً.');
+            nameInput?.focus();
+            return;
+        }
+
+        const uid = 'user_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+        currentUserData = {
+            uid,
+            name,
+            photoURL: selectedAvatarUrl,
+            online: true,
+            lastSeen: Date.now(),
+            createdAt: Date.now()
+        };
+
+        try {
+            localStorage.setItem('mody_chat_uid', uid);
+            localStorage.setItem('mody_chat_profile', JSON.stringify(currentUserData));
+        } catch (e) {}
+
+        initApp();
+        startHeartbeat();
+    }
+
+    fastLoginBtn.onclick = handleInstantLogin;
+    document.getElementById('reg-name').onkeypress = (e) => {
+        if (e.key === 'Enter') handleInstantLogin();
+    };
+
+    function initApp() {
+        if (!currentUserData) return;
+        document.getElementById('my-name').textContent = currentUserData.name || 'مستخدم';
+        document.getElementById('my-avatar').src = currentUserData.photoURL || selectedAvatarUrl;
+        authScreen.classList.add('hidden');
+        mainScreen.classList.remove('hidden');
+        loadUsersAndGroups();
+        updateSidebarList();
+    }
+
+    const menuDotsBtn = document.getElementById('menu-dots-btn');
+    const dropdownMenu = document.getElementById('dropdown-menu');
+
+    menuDotsBtn.onclick = (e) => {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('show');
+    };
+    window.addEventListener('click', () => dropdownMenu.classList.remove('show'));
+
+    document.getElementById('dropdown-delete-account').onclick = async () => {
+        dropdownMenu.classList.remove('show');
+        if (!currentUserData) return;
+        if (confirm('هل أنت متأكد من حذف حسابك نهائياً؟')) {
+            try {
+                if (heartbeatInterval) clearInterval(heartbeatInterval);
+                await deleteDoc(doc(db, "users", currentUserData.uid));
+            } catch (err) {}
+            localStorage.removeItem('mody_chat_uid');
+            localStorage.removeItem('mody_chat_profile');
+            location.reload();
+        }
+    };
+
+    document.getElementById('dropdown-logout').onclick = async () => {
+        dropdownMenu.classList.remove('show');
+        setOffline();
+        localStorage.removeItem('mody_chat_uid');
+        localStorage.removeItem('mody_chat_profile');
+        location.reload();
+    };
+    const groupModal = document.getElementById('group-modal');
+    document.getElementById('open-group-modal').onclick = () => {
+        dropdownMenu.classList.remove('show');
+        groupModal.classList.remove('hidden');
+        renderMembersSelectList();
+    };
+    document.getElementById('close-group-modal').onclick = () => groupModal.classList.add('hidden');
+
+    function renderMembersSelectList() {
+        const listContainer = document.getElementById('members-select-list');
+        listContainer.innerHTML = '';
+        if (!allUsers.length) {
+            listContainer.innerHTML = '<p style="font-size:12.5px; color:#667781; text-align:center; padding:10px;">لا يوجد مستخدمون آخرون متاحون حالياً.</p>';
+            return;
+        }
+        allUsers.forEach(u => {
+            const label = document.createElement('label');
+            label.className = 'member-checkbox';
+            label.innerHTML = `
+                <input type="checkbox" value="${escapeHTML(u.uid)}" data-name="${escapeHTML(u.name)}">
+                <img class="avatar" src="${escapeHTML(u.photoURL)}" style="width:26px;height:26px;" alt="">
+                <span>${escapeHTML(u.name)}</span>
+            `;
+            listContainer.appendChild(label);
+        });
+    }
+
+    document.getElementById('create-group-confirm').onclick = async () => {
+        const groupNameInput = document.getElementById('group-name-input');
+        const groupName = groupNameInput?.value.trim() || '';
+        if (!groupName) return alert('يرجى كتابة اسم المجموعة.');
+
+        const checkboxes = document.querySelectorAll('#members-select-list input:checked');
+        const members = [currentUserData.uid];
+        checkboxes.forEach(cb => members.push(cb.value));
+
+        if (members.length < 2) return alert('اختر عضواً واحداً على الأقل لإنشاء المجموعة.');
+
+        try {
+            const groupId = 'group_' + Date.now();
+            const groupData = {
+                id: groupId,
+                name: groupName,
+                admin: currentUserData.uid,
+                members,
+                photoURL: "https://cdn-icons-png.flaticon.com/512/1665/1665680.png",
+                isGroup: true,
+                lastMessageTime: Date.now()
+            };
+            await setDoc(doc(db, "groups", groupId), groupData);
+            groupNameInput.value = "";
+            groupModal.classList.add('hidden');
+            alert('تم إنشاء المجموعة بنجاح.');
+        } catch (err) {
+            alert('تعذر إنشاء المجموعة: ' + err.message);
+        }
+    };
+
+    const groupSettingsModal = document.getElementById('group-settings-modal');
+    const groupSettingsBtn = document.getElementById('group-settings-btn');
+
+    groupSettingsBtn.onclick = () => {
+        if (!selectedChatTarget?.isGroup) return;
+        const latestGroup = allGroups.find(g => g.id === selectedChatTarget.id) || selectedChatTarget;
+        selectedChatTarget = { ...latestGroup, isGroup: true };
+
+        document.getElementById('edit-group-name-input').value = selectedChatTarget.name || '';
+        renderGroupSettingsLists();
+        groupSettingsModal.classList.remove('hidden');
+    };
+
+    document.getElementById('close-group-settings-btn').onclick = () => {
+        groupSettingsModal.classList.add('hidden');
+    };
+
+    function renderGroupSettingsLists() {
+        const currentMembersEl = document.getElementById('current-group-members-list');
+        const addMembersEl = document.getElementById('add-group-members-list');
+        const members = Array.isArray(selectedChatTarget.members) ? selectedChatTarget.members : [];
+        const isAdmin = selectedChatTarget.admin === currentUserData.uid;
+
+        currentMembersEl.innerHTML = '';
+        members.forEach(uid => {
+            const row = document.createElement('div');
+            row.className = 'member-row';
+            const isGroupAdmin = uid === selectedChatTarget.admin;
+            const canKick = isAdmin && uid !== currentUserData.uid;
+
+            row.innerHTML = `
+                <span>${escapeHTML(getUserNameById(uid))}</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    ${isGroupAdmin ? '<span class="role-tag">مشرف</span>' : ''}
+                    ${canKick ? `<button type="button" class="btn-danger small-action-btn kick-btn" data-uid="${escapeHTML(uid)}">إزالة</button>` : ''}
+                </div>
+            `;
+            currentMembersEl.appendChild(row);
+        });
+
+        currentMembersEl.querySelectorAll('.kick-btn').forEach(btn => {
+            btn.onclick = async () => {
+                const targetUid = btn.dataset.uid;
+                if (!confirm('إزالة هذا العضو من المجموعة؟')) return;
+                const updatedMembers = selectedChatTarget.members.filter(id => id !== targetUid);
+                await updateDoc(doc(db, "groups", selectedChatTarget.id), { members: updatedMembers });
+                selectedChatTarget.members = updatedMembers;
+                renderGroupSettingsLists();
+                document.getElementById('chat-user-status').textContent = `مجموعة • ${updatedMembers.length} أعضاء`;
+            };
+        });
+
+        const availableToAdd = allUsers.filter(u => !members.includes(u.uid));
+        addMembersEl.innerHTML = '';
+        if (!availableToAdd.length) {
+            addMembersEl.innerHTML = '<p style="font-size:12px; color:#667781; text-align:center; padding:8px;">جميع المستخدمين مضافون بالفعل.</p>';
+        } else {
+            availableToAdd.forEach(u => {
+                const label = document.createElement('label');
+                label.className = 'member-checkbox';
+                label.innerHTML = `
+                    <input type="checkbox" value="${escapeHTML(u.uid)}">
+                    <img class="avatar" src="${escapeHTML(u.photoURL)}" style="width:24px;height:24px;" alt="">
+                    <span>${escapeHTML(u.name)}</span>
+                `;
+                addMembersEl.appendChild(label);
+            });
+        }
+    }
+
+    document.getElementById('save-group-name-btn').onclick = async () => {
+        if (!selectedChatTarget?.isGroup) return;
+        const newName = document.getElementById('edit-group-name-input').value.trim();
+        if (!newName) return alert('يرجى إدخال اسم صحيح للمجموعة.');
+        await updateDoc(doc(db, "groups", selectedChatTarget.id), { name: newName });
+        selectedChatTarget.name = newName;
+        document.getElementById('chat-user-name').textContent = newName;
+        alert('تم تحديث اسم المجموعة.');
+    };
+
+    document.getElementById('add-selected-members-btn').onclick = async () => {
+        if (!selectedChatTarget?.isGroup) return;
+        const checked = Array.from(document.querySelectorAll('#add-group-members-list input:checked')).map(cb => cb.value);
+        if (!checked.length) return alert('اختر عضواً واحداً على الأقل للإضافة.');
+
+        const updatedMembers = Array.from(new Set([...(selectedChatTarget.members || []), ...checked]));
+        await updateDoc(doc(db, "groups", selectedChatTarget.id), { members: updatedMembers });
+        selectedChatTarget.members = updatedMembers;
+        document.getElementById('chat-user-status').textContent = `مجموعة • ${updatedMembers.length} أعضاء`;
+        renderGroupSettingsLists();
+        alert('تمت إضافة الأعضاء بنجاح.');
+    };
+
+    document.getElementById('leave-group-btn').onclick = async () => {
+        if (!selectedChatTarget?.isGroup) return;
+        if (!confirm('هل تريد مغادرة هذه المجموعة؟')) return;
+
+        const remaining = (selectedChatTarget.members || []).filter(id => id !== currentUserData.uid);
+        if (remaining.length === 0) {
+            await deleteDoc(doc(db, "groups", selectedChatTarget.id));
+        } else {
+            const updates = { members: remaining };
+            if (selectedChatTarget.admin === currentUserData.uid) {
+                updates.admin = remaining[0];
+            }
+            await updateDoc(doc(db, "groups", selectedChatTarget.id), updates);
+        }
+
+        groupSettingsModal.classList.add('hidden');
+        document.getElementById('back-btn').click();
+        alert('تمت مغادرة المجموعة.');
+    };
+
+    function loadUsersAndGroups() {
+        try {
+            onSnapshot(collection(db, "chats"), (snapshot) => {
+                chatMetadata = {};
+                snapshot.forEach(docSnap => {
+                    chatMetadata[docSnap.id] = docSnap.data();
+                });
+                updateSidebarList();
+            }, () => {});
+
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                allUsers = [];
+                const now = Date.now();
+                snapshot.forEach(docSnap => {
+                    const u = docSnap.data();
+                    if (u && docSnap.id !== currentUserData.uid && u.name) {
+                        const isReallyOnline = Boolean(u.online && u.lastSeen && (now - u.lastSeen < 10000));
+                        allUsers.push({ ...u, online: isReallyOnline });
+                    }
+                });
+                updateSidebarList();
+            }, () => {});
+
+            onSnapshot(collection(db, "groups"), (snapshot) => {
+                allGroups = [];
+                snapshot.forEach(docSnap => {
+                    const g = docSnap.data();
+                    if (g && Array.isArray(g.members) && g.members.includes(currentUserData.uid)) {
+                        allGroups.push(g);
+                    }
+                });
+                if (selectedChatTarget?.isGroup) {
+                    const stillInGroup = allGroups.find(g => g.id === selectedChatTarget.id);
+                    if (stillInGroup) {
+                        selectedChatTarget = { ...stillInGroup, isGroup: true };
+                        document.getElementById('chat-user-name').textContent = stillInGroup.name;
+                        document.getElementById('chat-user-status').textContent = `مجموعة • ${stillInGroup.members.length} أعضاء`;
+                    }
+                }
+                updateSidebarList();
+            }, () => {});
+        } catch (e) {}
+    }
+
+    function updateSidebarList() {
+        const list = document.getElementById('users-list');
+        if (!list || !currentUserData) return;
+        const searchInput = document.getElementById('search-user');
+        const searchTerm = searchInput?.value.toLowerCase() || '';
+        list.innerHTML = '';
+
+        const combinedItems = [];
+
+        allGroups.forEach(g => {
+            if (g?.name && !g.name.toLowerCase().includes(searchTerm)) return;
+            const meta = chatMetadata[g.id] || {};
+            const unread = meta[`unread_${currentUserData.uid}`] || 0;
+            const lastTime = meta.lastMessageTime || g.lastMessageTime || 0;
+            combinedItems.push({
+                ...g,
+                isGroup: true,
+                unread,
+                lastTime,
+                lastText: meta.lastMessageText || `مجموعة (${g.members.length} أعضاء)`
+            });
+        });
+
+        allUsers.forEach(u => {
+            if (u?.name && !u.name.toLowerCase().includes(searchTerm)) return;
+            const chatId = [currentUserData.uid, u.uid].sort().join('_');
+            const meta = chatMetadata[chatId] || {};
+            const unread = meta[`unread_${currentUserData.uid}`] || 0;
+            const lastTime = meta.lastMessageTime || 0;
+            const statusText = meta.lastMessageText || (u.online ? 'متصل الآن' : 'غير متصل');
+
+            combinedItems.push({
+                ...u,
+                isGroup: false,
+                unread,
+                lastTime,
+                lastText: statusText
+            });
+        });
+
+        if (!combinedItems.length) {
+            list.innerHTML = '<p style="font-size:13px; color:#667781; text-align:center; padding:24px 12px;">لا توجد محادثات أو مستخدمون آخرون متصلون بعد. يمكنك إنشاء مجموعة جديدة أو فتح نافذة ثانية باسم مستخدم آخر.</p>';
+            return;
+        }
+
+        combinedItems.sort((a, b) => {
+            const aOnline = a.online ? 1 : 0;
+            const bOnline = b.online ? 1 : 0;
+            if (aOnline !== bOnline) return bOnline - aOnline;
+            return (b.lastTime || 0) - (a.lastTime || 0);
+        });
+
+        combinedItems.forEach(item => {
+            const isSelected = item.isGroup
+                ? selectedChatTarget?.id === item.id
+                : selectedChatTarget?.uid === item.uid;
+
+            const div = document.createElement('div');
+            div.className = `user-item ${isSelected ? 'active' : ''}`;
+            const badgeHTML = item.unread > 0 ? `<div class="unread-badge">${item.unread}</div>` : '';
+
+            div.innerHTML = `
+                <div class="user-item-left">
+                    <div class="avatar-container">
+                        <img class="avatar" src="${escapeHTML(item.photoURL || '')}" alt="">
+                        ${!item.isGroup ? `<div class="status-dot ${item.online ? 'online' : ''}"></div>` : ''}
+                    </div>
+                    <div class="user-item-info">
+                        <h4>${item.isGroup ? '👥 ' : ''}${escapeHTML(item.name || '')}</h4>
+                        <p style="${item.unread > 0 ? 'color:#111b21; font-weight:600;' : ''}">${escapeHTML(item.lastText || '')}</p>
+                    </div>
+                </div>
+                ${badgeHTML}
+            `;
+            div.onclick = () => openChatTarget(item, item.isGroup);
+            list.appendChild(div);
+        });
+    }
+
+    document.getElementById('search-user').oninput = () => updateSidebarList();
+    async function openChatTarget(target, isGroup) {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            cancelVoiceRecording();
+        }
+
+        selectedChatTarget = { ...target, isGroup };
+        document.getElementById('app-container').classList.add('in-chat');
+        document.getElementById('no-chat-selected').classList.add('hidden');
+        document.getElementById('active-chat').classList.remove('hidden');
+
+        document.getElementById('chat-user-name').textContent = target.name;
+        document.getElementById('chat-user-avatar').src = target.photoURL;
+
+        if (isGroup) {
+            groupSettingsBtn.classList.remove('hidden');
+            document.getElementById('chat-user-status').textContent = `مجموعة • ${target.members.length} أعضاء`;
+            document.getElementById('chat-user-dot').className = 'status-dot online';
+        } else {
+            groupSettingsBtn.classList.add('hidden');
+            document.getElementById('chat-user-status').textContent = target.online ? 'متصل الآن' : 'غير متصل';
+            document.getElementById('chat-user-dot').className = `status-dot ${target.online ? 'online' : ''}`;
+        }
+
+        const chatId = isGroup ? target.id : [currentUserData.uid, target.uid].sort().join('_');
+        try {
+            await setDoc(doc(db, "chats", chatId), { [`unread_${currentUserData.uid}`]: 0 }, { merge: true });
+        } catch (e) {}
+
+        if (unsubscribeMessages) unsubscribeMessages();
+
+        const q = query(collection(db, "chats", chatId, "messages"), orderBy("createdAt", "asc"));
+        unsubscribeMessages = onSnapshot(q, async (snap) => {
+            const box = document.getElementById('messages-box');
+            box.innerHTML = '';
+            const unreadUpdates = [];
+
+            snap.forEach(docSnap => {
+                const m = docSnap.data();
+                const div = document.createElement('div');
+                const isMe = m.senderId === currentUserData.uid;
+                div.className = `msg ${isMe ? 'me' : 'other'}`;
+
+                if (!isMe && !m.read) {
+                    unreadUpdates.push(updateDoc(docSnap.ref, { read: true }));
+                }
+
+                let contentHTML = '';
+                if (m.deleted) {
+                    contentHTML = `<span class="msg-deleted">تم حذف هذه الرسالة</span>`;
+                } else if (m.type === 'image' && m.fileData) {
+                    contentHTML = `<img src="${m.fileData}" alt="صورة">`;
+                } else if (m.type === 'audio' && m.fileData) {
+                    contentHTML = `<audio controls src="${m.fileData}"></audio>`;
+                } else if (m.type === 'file' && m.fileData) {
+                    contentHTML = `<a class="doc-link" href="${m.fileData}" download="${escapeHTML(m.fileName || 'ملف')}">تحميل: ${escapeHTML(m.fileName || 'مستند')}</a>`;
+                } else {
+                    contentHTML = `<span>${escapeHTML(m.text || '')}</span> ${m.edited ? '<small style="color:#8696a0; font-size:10px;">(معدلة)</small>' : ''}`;
+                }
+
+                let ticksHTML = '';
+                if (isMe && !m.deleted && !isGroup) {
+                    if (m.read) {
+                        ticksHTML = `<span class="ticks" title="تمت القراءة">✓✓</span>`;
+                    } else if (target.online) {
+                        ticksHTML = `<span class="ticks sent-two" title="تم التسليم">✓✓</span>`;
+                    } else {
+                        ticksHTML = `<span class="ticks sent-one" title="تم الإرسال">✓</span>`;
+                    }
+                }
+
+                const msgDate = m.createdAt?.toDate ? m.createdAt.toDate() : new Date();
+                const timeStr = msgDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                div.innerHTML = `
+                    ${!isMe && isGroup ? `<strong style="display:block; color:#008069; font-size:12px; margin-bottom:3px;">${escapeHTML(m.senderName || 'عضو')}</strong>` : ''}
+                    ${contentHTML}
+                    <div class="msg-time">
+                        <span>${timeStr}</span>
+                        ${ticksHTML}
+                    </div>
+                `;
+
+                if (isMe && !m.deleted && m.type === 'text') {
+                    div.oncontextmenu = (e) => {
+                        e.preventDefault();
+                        checkTimeAndShowOptions(m, docSnap.ref);
+                    };
+                    let pressTimer;
+                    div.ontouchstart = () => {
+                        pressTimer = setTimeout(() => {
+                            checkTimeAndShowOptions(m, docSnap.ref);
+                        }, 650);
+                    };
+                    div.ontouchend = () => clearTimeout(pressTimer);
+                }
+
+                box.appendChild(div);
+            });
+
+            if (unreadUpdates.length > 0) {
+                try {
+                    await Promise.all(unreadUpdates);
+                    await setDoc(doc(db, "chats", chatId), { [`unread_${currentUserData.uid}`]: 0 }, { merge: true });
+                } catch (e) {}
+            }
+
+            box.scrollTop = box.scrollHeight;
+        }, () => {});
+    }
+
+    function checkTimeAndShowOptions(msgData, msgRef) {
+        if (!msgData.createdAt) {
+            showMsgOptions(msgRef, msgData.text);
+            return;
+        }
+        const msgTime = msgData.createdAt.toMillis
+            ? msgData.createdAt.toMillis()
+            : (msgData.createdAt.seconds ? msgData.createdAt.seconds * 1000 : msgData.createdAt);
+        const diffHours = (Date.now() - msgTime) / (1000 * 60 * 60);
+
+        if (diffHours > 24) {
+            alert('لا يمكن تعديل أو حذف الرسالة بعد مرور 24 ساعة.');
+            return;
+        }
+        showMsgOptions(msgRef, msgData.text);
+    }
+
+    async function showMsgOptions(msgRef, currentText) {
+        const choice = prompt("اختر الإجراء:\n1. تعديل الرسالة\n2. حذف الرسالة لدى الجميع", "1");
+        if (choice === "1") {
+            const newText = prompt("اكتب النص الجديد:", currentText || "");
+            if (newText && newText.trim() !== "") {
+                await updateDoc(msgRef, { text: newText.trim(), edited: true });
+            }
+        } else if (choice === "2") {
+            if (confirm("هل تريد حذف هذه الرسالة لدى الجميع؟")) {
+                await updateDoc(msgRef, { deleted: true, text: "", fileData: null });
+            }
+        }
+    }
+
+    document.getElementById('back-btn').onclick = () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            cancelVoiceRecording();
+        }
+        selectedChatTarget = null;
+        groupSettingsBtn.classList.add('hidden');
+        document.getElementById('app-container').classList.remove('in-chat');
+        updateSidebarList();
+    };
+
+    document.getElementById('clear-chat-btn').onclick = async () => {
+        if (!selectedChatTarget) return;
+        if (confirm('هل أنت متأكد من مسح جميع رسائل هذه المحادثة؟')) {
+            const chatId = selectedChatTarget.isGroup
+                ? selectedChatTarget.id
+                : [currentUserData.uid, selectedChatTarget.uid].sort().join('_');
+            const msgRef = collection(db, "chats", chatId, "messages");
+            const snapshot = await getDocs(msgRef);
+            await Promise.all(snapshot.docs.map(d => deleteDoc(d.ref)));
+            await setDoc(doc(db, "chats", chatId), { lastMessageText: "", lastMessageTime: 0 }, { merge: true });
+            alert('تم مسح المحادثة.');
+        }
+    };
+
+    async function sendMessage(payload) {
+        if (!selectedChatTarget) return;
+        try {
+            const chatId = selectedChatTarget.isGroup
+                ? selectedChatTarget.id
+                : [currentUserData.uid, selectedChatTarget.uid].sort().join('_');
+
+            await addDoc(collection(db, "chats", chatId, "messages"), {
+                senderId: currentUserData.uid,
+                senderName: currentUserData.name,
+                createdAt: serverTimestamp(),
+                read: false,
+                deleted: false,
+                edited: false,
+                ...payload
+            });
+
+            const previewText = payload.text || (
+                payload.type === 'image' ? 'صورة' :
+                payload.type === 'audio' ? 'رسالة صوتية' : 'ملف'
+            );
+
+            const metaUpdate = {
+                lastMessageTime: Date.now(),
+                lastMessageText: previewText
+            };
+
+            if (selectedChatTarget.isGroup) {
+                selectedChatTarget.members.forEach(memberId => {
+                    if (memberId !== currentUserData.uid) {
+                        metaUpdate[`unread_${memberId}`] = increment(1);
+                        triggerNotification(selectedChatTarget.name, previewText);
+                    }
+                });
+            } else {
+                metaUpdate[`unread_${selectedChatTarget.uid}`] = increment(1);
+                triggerNotification(currentUserData.name, previewText);
+            }
+
+            await setDoc(doc(db, "chats", chatId), metaUpdate, { merge: true });
+        } catch (err) {
+            alert('فشل إرسال الرسالة: ' + err.message);
+        }
+    }
+
+    function triggerNotification(senderName, text) {
+        if (window.Notification && Notification.permission === "granted") {
+            try {
+                new Notification(`رسالة جديدة من ${senderName}`, { body: text });
+            } catch (e) {}
+        }
+    }
+
+    document.getElementById('send-btn').onclick = async () => {
+        const input = document.getElementById('msg-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        await sendMessage({ type: 'text', text });
+    };
+
+    document.getElementById('msg-input').onkeypress = (e) => {
+        if (e.key === 'Enter') document.getElementById('send-btn').click();
+    };
+    function compressImage(file) {
+        return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = (event) => {
+                const img = new Image();
+                img.src = event.target.result;
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxWidth = 800;
+                    const scale = maxWidth / img.width;
+                    canvas.width = img.width > maxWidth ? maxWidth : img.width;
+                    canvas.height = img.width > maxWidth ? img.height * scale : img.height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    resolve(canvas.toDataURL('image/jpeg', 0.7));
+                };
+            };
+        });
+    }
+
+    const fileInput = document.getElementById('file-input');
+    document.getElementById('attach-btn').onclick = () => fileInput.click();
+
+    fileInput.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file || !selectedChatTarget) return;
+
+        try {
+            if (file.type.startsWith('image/')) {
+                const compressedBase64 = await compressImage(file);
+                await sendMessage({ type: 'image', fileData: compressedBase64, fileName: file.name });
+            } else if (file.size > 750 * 1024) {
+                alert('الحد الأقصى لحجم الملفات المرفقة هو 750 كيلوبايت.');
+            } else {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = async () => {
+                    await sendMessage({ type: 'file', fileData: reader.result, fileName: file.name });
+                };
+            }
+        } catch (err) {
+            alert('حدث خطأ أثناء رفع الملف: ' + err.message);
+        } finally {
+            fileInput.value = '';
+        }
+    };
+
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let activeAudioStream = null;
+    let shouldSendOnStop = false;
+    let recTimerInterval = null;
+    let recSeconds = 0;
+
+    const micBtn = document.getElementById('mic-btn');
+    const voiceRecorderBar = document.getElementById('voice-recorder-bar');
+    const recTimerText = document.getElementById('rec-timer-text');
+    const recSendBtn = document.getElementById('rec-send-btn');
+    const recCancelBtn = document.getElementById('rec-cancel-btn');
+
+    function formatTimer(sec) {
+        const mins = String(Math.floor(sec / 60)).padStart(2, '0');
+        const rem = String(sec % 60).padStart(2, '0');
+        return `${mins}:${rem}`;
+    }
+
+    function stopVoiceTimer() {
+        if (recTimerInterval) {
+            clearInterval(recTimerInterval);
+            recTimerInterval = null;
+        }
+        recSeconds = 0;
+        recTimerText.textContent = 'جاري التسجيل... 00:00';
+    }
+
+    function cleanupVoiceStream() {
+        if (activeAudioStream) {
+            activeAudioStream.getTracks().forEach(t => t.stop());
+            activeAudioStream = null;
+        }
+        voiceRecorderBar.classList.add('hidden');
+        stopVoiceTimer();
+    }
+
+    function cancelVoiceRecording() {
+        shouldSendOnStop = false;
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            mediaRecorder.stop();
+        } else {
+            cleanupVoiceStream();
+        }
+    }
+
+    micBtn.onclick = async () => {
+        if (!selectedChatTarget) {
+            return alert('اختر محادثة أولاً لتسجيل رسالة صوتية.');
+        }
+
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            shouldSendOnStop = true;
+            mediaRecorder.stop();
+            return;
+        }
+
+        try {
+            activeAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(activeAudioStream);
+            audioChunks = [];
+            shouldSendOnStop = false;
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) audioChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = async () => {
+                const sendNow = shouldSendOnStop;
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                cleanupVoiceStream();
+
+                if (!sendNow || audioBlob.size === 0) return;
+
+                if (audioBlob.size > 750 * 1024) {
+                    alert('الرسالة الصوتية كبيرة جداً، يرجى تسجيل مقطع أقصر.');
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.readAsDataURL(audioBlob);
+                reader.onloadend = async () => {
+                    await sendMessage({ type: 'audio', fileData: reader.result });
+                };
+            };
+
+            mediaRecorder.start();
+            voiceRecorderBar.classList.remove('hidden');
+            recSeconds = 0;
+            recTimerText.textContent = 'جاري التسجيل... 00:00';
+            recTimerInterval = setInterval(() => {
+                recSeconds += 1;
+                recTimerText.textContent = `جاري التسجيل... ${formatTimer(recSeconds)}`;
+            }, 1000);
+        } catch (err) {
+            cleanupVoiceStream();
+            alert('يرجى السماح بالوصول إلى الميكروفون.');
+        }
+    };
+
+    recSendBtn.onclick = () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            shouldSendOnStop = true;
+            mediaRecorder.stop();
+        }
+    };
+
+    recCancelBtn.onclick = () => {
+        cancelVoiceRecording();
+    };
+</script>
+</body>
+</html>
